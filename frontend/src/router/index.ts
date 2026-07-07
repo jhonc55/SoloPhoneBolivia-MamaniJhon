@@ -19,6 +19,8 @@ import ProductDetail from '@/pages/public/ProductDetail.vue'
 import Categories from '@/pages/admin/Categories.vue'
 import Brands from '@/pages/admin/Brands.vue'
 import Customers from '@/pages/admin/Customers.vue'
+import CreateUser from '@/pages/admin/CreateUser.vue'
+import EditUser from '@/pages/admin/EditUser.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -86,6 +88,14 @@ const router = createRouter({
         {
           path: 'usuarios',
           component: Users,
+        },
+        {
+          path: 'usuarios/crear',
+          component: CreateUser,
+        },
+        {
+          path: 'usuarios/:id/editar',
+          component: EditUser,
         },
         {
           path: 'auditoria',

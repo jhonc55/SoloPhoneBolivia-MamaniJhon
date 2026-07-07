@@ -26,7 +26,6 @@
             <th class="p-4 text-left">Nombre</th>
             <th class="p-4 text-left">Correo</th>
             <th class="p-4 text-left">Rol</th>
-            <th class="p-4 text-left">Estado</th>
             <th class="p-4 text-left">Acciones</th>
           </tr>
 
@@ -54,26 +53,17 @@
               {{ user.role?.name }}
             </td>
 
-            <td class="p-4">
-
-              <span
-                class="px-3 py-1 rounded-full text-white"
-                :class="user.status ? 'bg-green-600' : 'bg-red-600'"
-              >
-                {{ user.status ? 'Activo' : 'Inactivo' }}
-              </span>
-
-            </td>
-
             <td class="p-4 flex gap-2">
 
-              <button
+              <RouterLink
+                :to="`/admin/usuarios/${user.id}/editar`"
                 class="bg-yellow-500 text-white px-3 py-1 rounded"
               >
                 Editar
-              </button>
+              </RouterLink>
 
               <button
+                @click="deleteUser(user.id)"
                 class="bg-red-600 text-white px-3 py-1 rounded"
               >
                 Eliminar
@@ -92,58 +82,51 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
+import axios from 'axios'
 
-const users = ref([
-  {
-    id: 1,
-    name: 'Calixto',
-    lastname: 'Mamani',
-    email: 'admin@solophones.com',
-    role: {
-      name: 'Administrador'
-    },
-    status: true
-  },
-  {
-    id: 2,
-    name: 'Juan',
-    lastname: 'Pérez',
-    email: 'juan@solophones.com',
-    role: {
-      name: 'Vendedor'
-    },
-    status: true
-  },
-  {
-    id: 3,
-    name: 'María',
-    lastname: 'López',
-    email: 'maria@solophones.com',
-    role: {
-      name: 'Vendedor'
-    },
-    status: false
-  },
-  {
-    id: 4,
-    name: 'Carlos',
-    lastname: 'Flores',
-    email: 'carlos@solophones.com',
-    role: {
-      name: 'Vendedor'
-    },
-    status: true
-  },
-  {
-    id: 5,
-    name: 'Ana',
-    lastname: 'Quispe',
-    email: 'ana@solophones.com',
-    role: {
-      name: 'Administrador'
-    },
-    status: true
+const users = ref([])
+
+const fetchUsers = async () => {
+  try {
+    const token = localStorage.getItem('token')
+
+    const response = await axios.get(
+      'http://localhost:8000/api/users',
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    )
+
+    users.value = response.data
+  } catch (error) {
+    console.error(error)
   }
-])
+}
+
+const deleteUser = async (id:number) => {
+
+  if (!confirm('¿Eliminar usuario?')) {
+    return
+  }
+
+  const token = localStorage.getItem('token')
+
+  await axios.delete(
+    `http://localhost:8000/api/users/${id}`,
+    {
+      headers:{
+        Authorization:`Bearer ${token}`
+      }
+    }
+  )
+
+  await fetchUsers()
+}
+
+onMounted(() => {
+  fetchUsers()
+})
 </script>
