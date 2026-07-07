@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Model;
     'code',
     'name',
     'description',
+    'supplier',
+    'batch_number',
     'purchase_price',
     'sale_price',
     'stock',

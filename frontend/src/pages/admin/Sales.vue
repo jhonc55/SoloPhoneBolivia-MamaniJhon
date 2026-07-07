@@ -100,7 +100,40 @@
           </tr>
         </tbody>
 
-      </table>
+      </table><br>
+
+      <div>
+        <label class="block mb-2 font-medium">
+          Método de Pago
+        </label>
+
+        <select
+          v-model="paymentMethod"
+          class="w-full border rounded p-3"
+        >
+          <option value="EFECTIVO">
+            Efectivo
+          </option>
+
+          <option value="QR">
+            QR
+          </option>
+        </select>
+      </div>
+
+
+      <div v-if="paymentMethod === 'QR'">
+
+        <img
+          src="/qr/QR.jpg"
+          class="w-64 mx-auto mt-4"
+        >
+
+        <p class="text-center mt-2">
+          Escanee el QR para realizar el pago
+        </p>
+
+      </div><br>
 
       <div class="mt-4 text-right text-xl font-bold">
         Total: Bs {{ total }}
@@ -114,6 +147,7 @@
           Registrar Venta
         </button>
       </div>
+
 
     </div>
 
@@ -134,6 +168,7 @@ const selectedProduct = ref<any>(null)
 const quantity = ref(1)
 
 const items = ref<any[]>([])
+const paymentMethod = ref('EFECTIVO')
 
 const total = computed(() =>
   items.value.reduce(
@@ -180,8 +215,10 @@ const saveSale = async () => {
     customer_id: selectedCustomer.value.id,
     user_id: 1,
     total: total.value,
+    payment_method: paymentMethod.value,
+
     details: items.value.map(item => ({
-      product_id: item.product_id,
+      product_id: item.product_id,  
       quantity: item.quantity,
       unit_price: item.unit_price,
       subtotal: item.subtotal

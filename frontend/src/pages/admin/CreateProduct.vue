@@ -94,6 +94,37 @@
 
       </div>
 
+      <!-- Proveedor y Lote -->
+      <div class="grid md:grid-cols-2 gap-6">
+
+        <div>
+          <label class="block mb-2 font-medium">
+            Proveedor
+          </label>
+
+          <input
+            v-model="form.supplier"
+            type="text"
+            class="w-full border rounded-lg p-3"
+            placeholder="Importadora Bolivia SRL"
+          >
+        </div>
+
+        <div>
+          <label class="block mb-2 font-medium">
+            Número de Lote
+          </label>
+
+          <input
+            v-model="form.batch_number"
+            type="text"
+            class="w-full border rounded-lg p-3"
+            placeholder="SAM-2026-001"
+          >
+        </div>
+
+      </div>
+
       <!-- Precios -->
       <div class="grid md:grid-cols-2 gap-6">
 
@@ -278,6 +309,9 @@ const form = ref({
 
   name: '',
   description: '',
+
+  supplier: '',
+  batch_number: '',
 
   purchase_price: 0,
   sale_price: 0,

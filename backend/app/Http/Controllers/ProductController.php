@@ -14,21 +14,40 @@ class ProductController extends Controller
 
     public function store(Request $request)
     {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'supplier' => 'nullable|string|max:255',
+            'batch_number' => 'nullable|string|max:255',
+            'sale_price' => 'required|numeric|min:0',
+            'stock' => 'required|integer|min:0',
+        ]);
+
         $product = Product::create($request->all());
 
-        return response()->json($product,201);
-    }
-
-    public function show(Product $product)
-    {
-        return $product;
+        return response()->json($product, 201);
     }
 
     public function update(Request $request, Product $product)
     {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'supplier' => 'nullable|string|max:255',
+            'batch_number' => 'nullable|string|max:255',
+            'sale_price' => 'required|numeric|min:0',
+            'stock' => 'required|integer|min:0',
+        ]);
+
         $product->update($request->all());
 
         return $product;
+    }
+
+    public function show(Product $product)
+    {
+        return $product->load(
+            'category',
+            'brand'
+        );
     }
 
     public function destroy(Product $product)

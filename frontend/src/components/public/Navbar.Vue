@@ -1,15 +1,59 @@
 <template>
-  <header class="bg-black text-white shadow-lg">
-    <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+  <header
+    class="sticky top-0 z-50 backdrop-blur-md bg-slate-950/90 border-b border-slate-800"
+  >
+    <div
+      class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center"
+    >
 
-      <h1 class="text-2xl font-bold">
-        SoloPhones
-      </h1>
+      <!-- Logo -->
+      <RouterLink
+        to="/"
+        class="flex items-center gap-3"
+      >
+        <div
+          class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center font-bold"
+        >
+          S
+        </div>
 
-      <nav class="hidden md:flex gap-6">
-        <RouterLink to="/">Inicio</RouterLink>
-        <RouterLink to="/catalogo">Catálogo</RouterLink>
-        <RouterLink to="/login">Administración</RouterLink>
+        <div>
+          <h1 class="text-white text-2xl font-bold">
+            SoloPhones
+          </h1>
+
+          <p
+            class="text-xs text-gray-400"
+          >
+            Bolivia
+          </p>
+        </div>
+      </RouterLink>
+
+      <!-- Menú -->
+      <nav
+        class="hidden md:flex items-center gap-8"
+      >
+        <RouterLink
+          to="/"
+          class="text-gray-300 hover:text-white transition"
+        >
+          Inicio
+        </RouterLink>
+
+        <RouterLink
+          to="/catalogo"
+          class="text-gray-300 hover:text-white transition"
+        >
+          Catálogo
+        </RouterLink>
+
+        <RouterLink
+          to="/login"
+          class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-xl font-semibold transition"
+        >
+          Iniciar Sesión
+        </RouterLink>
       </nav>
 
     </div>

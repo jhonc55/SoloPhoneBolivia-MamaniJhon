@@ -1,13 +1,31 @@
 <template>
   <div>
 
+    <div class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white p-6 rounded-xl shadow mb-8">
+
+      <h1 class="text-3xl font-bold">
+        Bienvenido, {{ user?.name }}
+      </h1>
+
+      <p class="text-blue-100 mt-2">
+        {{ currentDate }}
+      </p>
+
+      <p class="mt-2 text-blue-100">
+        Panel de administración SoloPhones Bolivia
+      </p>
+
+    </div>
+
+
+
     <h1 class="text-3xl font-bold mb-8">
       Dashboard
     </h1>
 
     <div class="grid md:grid-cols-5 gap-6">
 
-      <div class="bg-white rounded-xl shadow p-6">
+      <div class="bg-blue-50 rounded-xl shadow p-6 border-l-4 border-blue-600">
         <h2 class="text-gray-500">
           Productos
         </h2>
@@ -17,7 +35,7 @@
         </p>
       </div>
 
-      <div class="bg-white rounded-xl shadow p-6">
+      <div class="bg-green-50 rounded-xl shadow p-6 border-l-4 border-green-600"">
         <h2 class="text-gray-500">
           Clientes
         </h2>
@@ -27,7 +45,7 @@
         </p>
       </div>
 
-      <div class="bg-white rounded-xl shadow p-6">
+      <div class="bg-yellow-50 rounded-xl shadow p-6 border-l-4 border-yellow-600"">
         <h2 class="text-gray-500">
           Ventas
         </h2>
@@ -37,17 +55,17 @@
         </p>
       </div>
 
-      <div class="bg-white rounded-xl shadow p-6">
+      <div class="bg-purple-50 rounded-xl shadow p-6 border-l-4 border-purple-600">
         <h2 class="text-gray-500">
           Ingresos
         </h2>
 
         <p class="text-3xl font-bold mt-2">
-          Bs {{ stats.revenue }}
+          Bs {{ Number(stats.revenue).toLocaleString() }}
         </p>
       </div>
 
-      <div class="bg-white rounded-xl shadow p-6">
+      <div class="bg-red-50 rounded-xl shadow p-6 border-l-4 border-red-600">
         <h2 class="text-gray-500">
           Stock Bajo
         </h2>
@@ -126,6 +144,10 @@ import SalesChart from '@/components/SalesChart.vue'
 import MonthlySalesChart
 from '@/components/MonthlySalesChart.vue'
 
+const user = JSON.parse(
+  localStorage.getItem('user') || '{}'
+)
+
 const stats = ref({
   products: 0,
   customers: 0,
@@ -133,6 +155,16 @@ const stats = ref({
   revenue: 0,
   low_stock: 0,
 })
+
+const currentDate = new Date().toLocaleDateString(
+  'es-BO',
+  {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  }
+)
 
 const lowStockProducts = ref<any[]>([])
 

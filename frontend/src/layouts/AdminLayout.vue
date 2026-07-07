@@ -2,7 +2,9 @@
   <div class="flex min-h-screen bg-gray-100">
 
     <!-- Sidebar -->
-    <aside class="w-64 bg-slate-900 text-white">
+    <aside
+      class="fixed left-0 top-0 h-screen w-64 bg-slate-900 text-white overflow-y-auto"
+    >
 
       <div class="p-6 border-b border-slate-700">
         <h1 class="text-xl font-bold">
@@ -62,6 +64,29 @@
         </RouterLink>
 
         <RouterLink
+          to="/admin/clientes"
+          class="block p-3 rounded hover:bg-slate-700"
+        >
+          Clientes
+        </RouterLink>
+
+        <RouterLink
+          v-if="user.role?.name === 'Administrador'"
+          to="/admin/categorias"
+          class="block p-3 rounded hover:bg-slate-700"
+        >
+          Categorías
+        </RouterLink>
+
+        <RouterLink
+          v-if="user.role?.name === 'Administrador'"
+          to="/admin/marcas"
+          class="block p-3 rounded hover:bg-slate-700"
+        >
+          Marcas
+        </RouterLink>
+
+        <RouterLink
           v-if="user.role?.name === 'Administrador'"
           to="/admin/usuarios"
           class="block p-3 rounded hover:bg-slate-700"
@@ -96,7 +121,7 @@
     </aside>
 
     <!-- Contenido -->
-    <main class="flex-1 p-8">
+    <main class="flex-1 ml-64 p-8">
       <RouterView />
     </main>
 

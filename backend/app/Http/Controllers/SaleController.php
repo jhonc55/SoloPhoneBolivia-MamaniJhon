@@ -7,6 +7,9 @@ use App\Models\Sale;
 use App\Models\SaleDetail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SaleController extends Controller
 {
@@ -31,6 +34,7 @@ class SaleController extends Controller
                 'invoice_number' => 'FAC-' . time(),
                 'sale_date' => now(),
                 'total' => $request->total,
+                'payment_method' => $request->payment_method,
                 'status' => true,
             ]);
 
@@ -88,5 +92,172 @@ class SaleController extends Controller
         ->get();
 
         return response()->json($sales);
+    }
+
+    public function receipt(Sale $sale)
+    {
+        $sale->load([
+            'customer',
+            'user',
+            'details.product'
+        ]);
+
+        $pdf = Pdf::loadView(
+            'pdf.receipt',
+            compact('sale')
+        );
+
+        return $pdf->stream(
+            'recibo-' . $sale->invoice_number . '.pdf'
+        );
+    }
+    public function dailyReport()
+    {
+        $sales = Sale::whereDate(
+            'sale_date',
+            Carbon::today()
+        )
+        ->with('customer')
+        ->get();
+
+        return response()->json([
+            'total_sales' => $sales->count(),
+            'revenue' => $sales->sum('total'),
+            'sales' => $sales
+        ]);
+    }
+
+    public function weeklyReport()
+    {
+        $sales = Sale::whereBetween(
+            'sale_date',
+            [
+                Carbon::now()->startOfWeek(),
+                Carbon::now()->endOfWeek()
+            ]
+        )
+        ->with('customer')
+        ->get();
+
+        return response()->json([
+            'total_sales' => $sales->count(),
+            'revenue' => $sales->sum('total'),
+            'sales' => $sales
+        ]);
+    }
+
+    public function monthlyReport()
+    {
+        $sales = Sale::whereMonth(
+            'sale_date',
+            Carbon::now()->month
+        )
+        ->whereYear(
+            'sale_date',
+            Carbon::now()->year
+        )
+        ->with('customer')
+        ->get();
+
+        return response()->json([
+            'total_sales' => $sales->count(),
+            'revenue' => $sales->sum('total'),
+            'sales' => $sales
+        ]);
+    }
+
+    private function exportCsv($sales, $filename)
+    {
+        $response = new StreamedResponse(function () use ($sales) {
+
+            $handle = fopen('php://output', 'w');
+
+            fputcsv($handle, [
+                'Factura',
+                'Cliente',
+                'Fecha',
+                'Metodo Pago',
+                'Total'
+            ]);
+
+            foreach ($sales as $sale) {
+
+                fputcsv($handle, [
+                    $sale->invoice_number,
+                    ($sale->customer->first_name ?? '') . ' ' .
+                    ($sale->customer->last_name ?? ''),
+                    $sale->sale_date,
+                    $sale->payment_method,
+                    $sale->total
+                ]);
+
+            }
+
+            fclose($handle);
+        });
+
+        $response->headers->set(
+            'Content-Type',
+            'text/csv'
+        );
+
+        $response->headers->set(
+            'Content-Disposition',
+            "attachment; filename={$filename}"
+        );
+
+        return $response;
+    }
+
+    public function dailyCsv()
+    {
+        $sales = Sale::with('customer')
+            ->whereDate(
+                'sale_date',
+                Carbon::today()
+            )
+            ->get();
+
+        return $this->exportCsv(
+            $sales,
+            'ventas_diarias.csv'
+        );
+    }
+
+    public function weeklyCsv()
+    {
+        $sales = Sale::with('customer')
+            ->whereBetween(
+                'sale_date',
+                [
+                    Carbon::now()->startOfWeek(),
+                    Carbon::now()->endOfWeek()
+                ]
+            )
+            ->get();
+
+        return $this->exportCsv(
+            $sales,
+            'ventas_semanales.csv'
+        );
+    }
+
+    public function monthlyCsv()
+    {
+        $sales = Sale::with('customer')
+            ->whereMonth(
+                'sale_date',
+                Carbon::now()->month
+            )
+            ->whereYear(
+                'sale_date',
+                Carbon::now()->year
+            )
+            ->get();
+
+        return $this->exportCsv(
+            $sales,
+            'ventas_mensuales.csv'
+        );
     }
 }

@@ -1,17 +1,25 @@
 <template>
   <div class="container mx-auto p-8">
 
-    <h1 class="text-4xl font-bold mb-8">
-      Catálogo de Productos
-    </h1>
+    <div class="flex justify-between items-center mb-6">
+
+      <h1 class="text-4xl font-bold">
+        Catálogo de Productos
+      </h1>
+
+      <span class="text-gray-500">
+        {{ filteredProducts.length }} productos encontrados
+      </span>
+
+    </div>
 
     <div class="grid md:grid-cols-3 gap-4 mb-8">
 
       <input
         v-model="search"
-        placeholder="Buscar producto..."
-        class="border rounded p-3"
-      >
+        placeholder="🔍 Buscar iPhone, Samsung, Xiaomi..."
+        class="border border-gray-300 rounded-xl p-4 shadow-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+      />
 
       <select
         v-model="selectedCategory"
@@ -53,18 +61,39 @@
 
     <div class="grid md:grid-cols-3 gap-6">
 
-      <div
+      <RouterLink
         v-for="product in filteredProducts"
         :key="product.id"
-        class="border rounded-lg p-4 shadow"
+        :to="`/producto/${product.id}`"
+        class="bg-white rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl hover:-translate-y-2 transition duration-300 block"
       >
+      <div class="relative">
+
+        <span
+          v-if="product.stock > 10"
+          class="absolute top-3 left-3 bg-green-600 text-white text-xs px-3 py-1 rounded-full z-10"
+        >
+          Disponible
+        </span>
+
+        <span
+          v-else
+          class="absolute top-3 left-3 bg-orange-500 text-white text-xs px-3 py-1 rounded-full z-10"
+        >
+          Últimas unidades
+        </span>
+
         <img
           :src="product.image || 'https://placehold.co/400x300'"
-          class="rounded w-full h-56 object-cover"
+          class="w-full h-72 object-contain p-6 bg-white"
           :alt="product.name"
         >
 
-        <h2 class="font-bold mt-4 text-xl">
+      </div>
+
+      <div class="p-6">
+
+        <h2 class="font-bold text-xl">
           {{ product.name }}
         </h2>
 
@@ -76,9 +105,21 @@
           {{ product.storage }}
         </p>
 
-        <p class="text-green-600 font-bold text-xl mt-3">
-          Bs. {{ product.sale_price }}
-        </p>
+        <div class="mt-3">
+
+          <span
+            class="text-gray-400 line-through mr-2"
+          >
+            Bs. {{ (product.sale_price * 1.15).toFixed(0) }}
+          </span>
+
+          <span
+            class="text-green-600 font-bold text-2xl"
+          >
+            Bs. {{ product.sale_price }}
+          </span>
+
+        </div>
 
         <p class="text-sm mt-2">
           Stock: {{ product.stock }}
@@ -86,6 +127,28 @@
 
       </div>
 
+        <RouterLink
+          :to="`/producto/${product.id}`"
+          class="block mt-4 bg-blue-600 text-white text-center py-2 rounded hover:bg-blue-700"
+        >
+          Ver detalles
+        </RouterLink>
+
+      </RouterLink>
+
+    </div>
+
+    <div
+      v-if="filteredProducts.length === 0"
+      class="text-center py-16"
+    >
+      <h3 class="text-2xl font-bold text-gray-600">
+        No se encontraron productos
+      </h3>
+
+      <p class="text-gray-500 mt-2">
+        Intenta cambiar los filtros de búsqueda.
+      </p>
     </div>
 
   </div>
@@ -94,6 +157,11 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import api from '@/services/api'
+import { RouterLink } from 'vue-router'
+import { useRoute } from 'vue-router'
+
+const route = useRoute()
+
 const products = ref<any[]>([])
 const filteredProducts = ref<any[]>([])
 
@@ -110,13 +178,13 @@ async function loadData() {
   try {
 
     const productsResponse =
-      await api.get('/products')
+      await api.get('/public/products')
 
     const categoriesResponse =
-      await api.get('/categories')
+      await api.get('/public/categories')
 
     const brandsResponse =
-      await api.get('/brands')
+      await api.get('/public/brands')
 
     products.value =
       productsResponse.data
@@ -181,7 +249,18 @@ watch(
   filterProducts
 )
 
-onMounted(() => {
-  loadData()
+onMounted(async () => {
+
+  await loadData()
+
+  if (route.query.q) {
+
+    search.value =
+      String(route.query.q)
+
+    filterProducts()
+
+  }
+
 })
 </script>

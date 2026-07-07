@@ -54,11 +54,27 @@
             </th>
 
             <th class="p-4 text-left">
+              Imagen
+            </th>
+
+            <th class="p-4 text-left">
+              Producto
+            </th>
+
+            <th class="p-4 text-left">
               Marca
             </th>
 
             <th class="p-4 text-left">
-              Modelo
+              Proveedor
+            </th>
+
+            <th class="p-4 text-left">
+              Lote
+            </th>
+
+            <th class="p-4 text-left">
+              Stock
             </th>
 
             <th class="p-4 text-left">
@@ -90,11 +106,33 @@
             </td>
 
             <td class="p-4">
+
+              <img
+                :src="item.image || 'https://via.placeholder.com/80'"
+                alt="Producto"
+                class="w-16 h-16 object-cover rounded"
+              >
+
+            </td>
+
+            <td class="p-4 font-medium">
+              {{ item.name }}
+            </td>
+
+            <td class="p-4">
               {{ item.brand?.name }}
             </td>
 
             <td class="p-4">
-              {{ item.name }}
+              {{ item.supplier || '-' }}
+            </td>
+
+            <td class="p-4">
+              {{ item.batch_number || '-' }}
+            </td>
+
+            <td class="p-4">
+              {{ item.stock }}
             </td>
 
             <td class="p-4">
@@ -163,6 +201,14 @@ const filteredProducts = computed(() => {
         .includes(search.value.toLowerCase()) ||
 
       (product.name ?? '')
+        .toLowerCase()
+        .includes(search.value.toLowerCase()) ||
+
+      (product.supplier ?? '')
+        .toLowerCase()
+        .includes(search.value.toLowerCase()) ||
+
+      (product.batch_number ?? '')
         .toLowerCase()
         .includes(search.value.toLowerCase())
 

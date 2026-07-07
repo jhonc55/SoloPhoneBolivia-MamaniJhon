@@ -12,7 +12,8 @@ class Sale extends Model
         'invoice_number',
         'sale_date',
         'total',
-        'status'
+        'status',
+        'payment_method',
     ];
 
     public function customer()

@@ -15,6 +15,10 @@ import Users from '@/pages/admin/Users.vue'
 import Sales from '@/pages/admin/Sales.vue'
 import Reports from '@/pages/admin/Reports.vue'
 import PublicLayout from '@/layouts/PublicLayout.vue'
+import ProductDetail from '@/pages/public/ProductDetail.vue'
+import Categories from '@/pages/admin/Categories.vue'
+import Brands from '@/pages/admin/Brands.vue'
+import Customers from '@/pages/admin/Customers.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -30,6 +34,11 @@ const router = createRouter({
         {
           path: 'catalogo',
           component: Catalog,
+        },
+        {
+          path: '/producto/:id',
+          name: 'product-detail',
+          component: ProductDetail
         },
       ],
     },
@@ -63,6 +72,18 @@ const router = createRouter({
           component: Sales,
         },
         {
+          path: 'clientes',
+          component: Customers,
+        },
+        {
+          path: 'categorias',
+          component: Categories,
+        },
+        {
+          path: 'marcas',
+          component: Brands,
+        },
+        {
           path: 'usuarios',
           component: Users,
         },
@@ -74,6 +95,7 @@ const router = createRouter({
           path: 'reportes',
           component: Reports,
         },
+
       ],
     },
   ],
